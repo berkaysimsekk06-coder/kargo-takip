@@ -36,7 +36,7 @@
       background: var(--bg);
       color: var(--text);
       line-height: 1.48;
-      padding-bottom: 3rem;
+      padding-bottom: 1.5rem;
     }
 
     /* Üst Bar */
@@ -477,6 +477,47 @@
     }
     .span-2 { grid-column: span 2; }
 
+    /* Sayfa Alt Bilgisi */
+    .site-footer {
+      margin-top: 1.75rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.05rem 1.35rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.85rem;
+    }
+
+    .footer-info {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem 1.15rem;
+      align-items: center;
+    }
+
+    .footer-pill {
+      background: var(--orange-50);
+      border: 1px solid var(--orange-200);
+      color: var(--text);
+      padding: 0.3rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+    }
+
+    .footer-pill strong {
+      color: var(--orange-700);
+    }
+
+    .footer-note {
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+
     /* Modallar */
     .modal-bg {
       position: fixed;
@@ -630,6 +671,15 @@
 
       <div class="card" id="detailPanel"></div>
     </section>
+
+    <footer class="site-footer">
+      <div class="footer-info">
+        <span class="footer-pill"><strong>Yapımcı:</strong> Berkay Şimşek</span>
+        <span class="footer-pill"><strong>Okul:</strong> Türk Hava Kurumu Üniversitesi</span>
+        <span class="footer-pill"><strong>Bölüm:</strong> Yapay Zeka Operatörlüğü</span>
+      </div>
+      <div class="footer-note">Kargo Takip Programlama • Öğrenci Çalışması</div>
+    </footer>
   </main>
 
   <!-- Kargo Ekle / Düzenle Modalı -->
