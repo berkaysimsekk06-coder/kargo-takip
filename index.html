@@ -1,0 +1,1491 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kargo Takip Programlama | Turuncu-Beyaz Gönderi Yönetim Sistemi</title>
+  <style>
+    :root {
+      --orange-50: #fff7ed;
+      --orange-100: #ffedd5;
+      --orange-200: #fed7aa;
+      --orange-400: #fb923c;
+      --orange-500: #f97316;
+      --orange-600: #ea580c;
+      --orange-700: #c2410c;
+      --bg: #fffaf5;
+      --surface: #ffffff;
+      --text: #1c1917;
+      --muted: #78716c;
+      --border: #fed7aa;
+      --border-soft: #e7e5e4;
+      --radius: 14px;
+      --shadow: 0 10px 26px -8px rgba(234, 88, 12, 0.14), 0 2px 6px -1px rgba(0, 0, 0, 0.05);
+      --danger: #dc2626;
+      --success: #16a34a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.48;
+      padding-bottom: 3rem;
+    }
+
+    /* Üst Bar */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 2px solid var(--orange-100);
+      padding: 0.85rem 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.85rem;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--orange-600);
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, var(--orange-500), var(--orange-700));
+      color: #fff;
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      font-size: 1.2rem;
+    }
+
+    .brand span {
+      color: var(--text);
+    }
+
+    .brand .sub-tag {
+      background: var(--orange-100);
+      color: var(--orange-700);
+      font-size: 0.72rem;
+      padding: 0.15rem 0.5rem;
+      border-radius: 6px;
+      font-weight: 800;
+      margin-left: 0.2rem;
+    }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 0.55rem 0.9rem;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: all 0.16s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--orange-600);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--orange-700); }
+
+    .btn-dark {
+      background: #1c1917;
+      color: #fff;
+    }
+    .btn-dark:hover { background: #292524; }
+
+    .btn-light {
+      background: var(--orange-50);
+      color: var(--orange-700);
+      border: 1px solid var(--orange-200);
+    }
+    .btn-light:hover { background: var(--orange-100); }
+
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+    }
+    .btn-success:hover { background: #15803d; }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+    }
+    .btn-danger:hover { background: #b91c1c; }
+
+    .btn-sm {
+      padding: 0.32rem 0.6rem;
+      font-size: 0.75rem;
+      border-radius: 8px;
+    }
+
+    .container {
+      max-width: 1340px;
+      margin: 1.25rem auto;
+      padding: 0 1.2rem;
+    }
+
+    /* Hero Banner */
+    .hero {
+      background: linear-gradient(125deg, #c2410c 0%, #ea580c 45%, #fb923c 100%);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 1.55rem 1.75rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1.25rem;
+      margin-bottom: 1.15rem;
+    }
+
+    .hero h1 { font-size: 1.4rem; margin-bottom: 0.2rem; }
+    .hero p { color: var(--orange-50); font-size: 0.9rem; }
+
+    .search-box {
+      display: flex;
+      gap: 0.45rem;
+      flex: 1;
+      max-width: 470px;
+      min-width: 260px;
+    }
+
+    .search-box input {
+      flex: 1;
+      padding: 0.72rem 0.95rem;
+      border-radius: 10px;
+      border: none;
+      font-size: 0.92rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      outline: none;
+    }
+
+    .search-box button {
+      background: #1c1917;
+      color: #fff;
+      padding: 0 1.15rem;
+      border-radius: 10px;
+      border: none;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .search-box button:hover { background: #292524; }
+
+    /* 6'lı İstatistik Kartları */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 0.75rem;
+      margin-bottom: 1.15rem;
+    }
+
+    @media (max-width: 1120px) {
+      .stats-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 600px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.85rem 0.95rem;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .stat-card:hover, .stat-card.active {
+      border-color: var(--orange-600);
+      background: var(--orange-50);
+      transform: translateY(-1px);
+    }
+
+    .stat-card.late-card.active, .stat-card.late-card:hover {
+      border-color: var(--danger);
+      background: #fef2f2;
+    }
+
+    .stat-label { font-size: 0.75rem; color: var(--muted); font-weight: 700; }
+    .stat-val { font-size: 1.4rem; font-weight: 800; color: var(--orange-600); margin-top: 0.15rem; }
+    .stat-card.late-card .stat-val { color: var(--danger); }
+
+    /* Ana Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: 1.1fr 1.15fr;
+      gap: 1.2rem;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      box-shadow: var(--shadow);
+    }
+
+    .card-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.65rem;
+      padding-bottom: 0.8rem;
+      margin-bottom: 0.9rem;
+      border-bottom: 1px solid var(--orange-100);
+    }
+
+    .card-title { font-size: 1.05rem; font-weight: 800; }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .input, .select, .textarea {
+      padding: 0.55rem 0.8rem;
+      border: 1px solid var(--border-soft);
+      border-radius: 9px;
+      font-size: 0.85rem;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--orange-500);
+      box-shadow: 0 0 0 3px var(--orange-100);
+    }
+
+    .controls .input { flex: 1; min-width: 180px; }
+
+    /* Liste */
+    .shipment-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      max-height: 670px;
+      overflow-y: auto;
+      padding-right: 0.2rem;
+    }
+
+    .shipment-item {
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 0.85rem 0.95rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.7rem;
+    }
+
+    .shipment-item:hover {
+      border-color: var(--orange-500);
+      background: var(--orange-50);
+    }
+
+    .shipment-item.active {
+      border-color: var(--orange-600);
+      background: var(--orange-100);
+    }
+
+    .shipment-item.overdue {
+      border-left: 4px solid var(--danger);
+    }
+
+    .code-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin-bottom: 0.2rem; }
+    .code-text { font-weight: 800; color: var(--orange-700); font-size: 0.92rem; }
+    .route-text { font-size: 0.84rem; font-weight: 700; }
+    .sub-text { font-size: 0.76rem; color: var(--muted); }
+
+    .badge {
+      padding: 0.26rem 0.6rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    .b-hazirlaniyor { background: #f5f5f4; color: #57534e; }
+    .b-verildi { background: #ffedd5; color: #c2410c; }
+    .b-transfer { background: #fef3c7; color: #b45309; }
+    .b-dagitimda { background: #fed7aa; color: #9a3412; }
+    .b-teslim { background: #dcfce7; color: #15803d; }
+    .b-iptal { background: #fee2e2; color: #b91c1c; }
+    .b-late { background: #dc2626; color: #fff; }
+    .b-type { background: #fff7ed; color: #ea580c; border: 1px solid #fed7aa; }
+
+    /* Detay Paneli */
+    .detail-actions { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+
+    .steps-bar {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0.35rem;
+      margin-bottom: 1rem;
+    }
+
+    .step-pill {
+      text-align: center;
+      padding: 0.45rem 0.2rem;
+      border-radius: 8px;
+      font-size: 0.69rem;
+      font-weight: 700;
+      background: #f5f5f4;
+      color: var(--muted);
+      border: 1px solid var(--border-soft);
+    }
+
+    .step-pill.done {
+      background: var(--orange-500);
+      color: #fff;
+      border-color: var(--orange-500);
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.65rem;
+      background: var(--orange-50);
+      border: 1px solid var(--orange-100);
+      border-radius: 10px;
+      padding: 0.85rem;
+      margin-bottom: 1rem;
+      font-size: 0.82rem;
+    }
+
+    @media (max-width: 600px) {
+      .meta-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .meta-grid small { display: block; color: var(--muted); font-size: 0.71rem; }
+    .otp-box {
+      display: inline-block;
+      background: #1c1917;
+      color: #fb923c;
+      font-family: monospace;
+      font-size: 0.92rem;
+      font-weight: 800;
+      padding: 0.1rem 0.45rem;
+      border-radius: 6px;
+      letter-spacing: 1.5px;
+    }
+
+    .note-box {
+      background: #fffbeb;
+      border: 1px dashed #f59e0b;
+      border-radius: 10px;
+      padding: 0.65rem 0.85rem;
+      font-size: 0.82rem;
+      margin-bottom: 1rem;
+    }
+
+    /* Zaman Tüneli */
+    .timeline {
+      position: relative;
+      padding-left: 1.45rem;
+      margin: 0.75rem 0 1.15rem;
+    }
+
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 6px;
+      top: 5px;
+      bottom: 5px;
+      width: 2px;
+      background: var(--orange-200);
+    }
+
+    .t-item { position: relative; margin-bottom: 0.9rem; }
+    .t-item:last-child { margin-bottom: 0; }
+    .t-dot {
+      position: absolute;
+      left: -1.45rem;
+      top: 4px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #fff;
+      border: 3px solid var(--orange-400);
+    }
+    .t-item.first .t-dot {
+      background: var(--orange-600);
+      border-color: var(--orange-600);
+      box-shadow: 0 0 0 4px var(--orange-100);
+    }
+    .t-time { font-size: 0.73rem; color: var(--muted); }
+    .t-status { font-size: 0.86rem; font-weight: 800; }
+    .t-desc { font-size: 0.81rem; color: #44403c; }
+
+    .update-panel {
+      border-top: 1px dashed var(--orange-200);
+      padding-top: 0.95rem;
+      margin-top: 0.65rem;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.6rem;
+      margin-bottom: 0.6rem;
+    }
+    .span-2 { grid-column: span 2; }
+
+    /* Modallar */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(28, 25, 23, 0.58);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 60;
+      overflow-y: auto;
+    }
+    .modal-bg.open { display: flex; }
+
+    .modal {
+      background: #fff;
+      border-radius: var(--radius);
+      border: 1px solid var(--orange-200);
+      width: 100%;
+      max-width: 540px;
+      padding: 1.35rem;
+      box-shadow: var(--shadow);
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    .field { margin-bottom: 0.75rem; }
+    .field label { display: block; font-size: 0.79rem; font-weight: 700; margin-bottom: 0.25rem; }
+    .field .input, .field .select, .field .textarea { width: 100%; }
+
+    /* Analitik Kutuları */
+    .analytics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+    .a-box {
+      background: var(--orange-50);
+      border: 1px solid var(--orange-100);
+      border-radius: 10px;
+      padding: 0.85rem;
+    }
+    .a-box small { color: var(--muted); font-size: 0.74rem; display: block; }
+    .a-box strong { font-size: 1.25rem; color: var(--orange-700); }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 1.2rem;
+      right: 1.2rem;
+      background: #1c1917;
+      color: #fff;
+      padding: 0.75rem 1.1rem;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      opacity: 0;
+      transform: translateY(16px);
+      transition: all 0.22s ease;
+      z-index: 90;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.ok { border-left: 4px solid #22c55e; }
+    .toast.err { border-left: 4px solid #ef4444; }
+
+    .empty { text-align: center; padding: 2rem 1rem; color: var(--muted); font-size: 0.88rem; }
+
+    /* Yazdırılabilir Kargo Etiketi */
+    .label-sheet {
+      border: 2px solid #1c1917;
+      border-radius: 10px;
+      padding: 1rem;
+      background: #fff;
+      margin-bottom: 1rem;
+    }
+    .label-barcode {
+      height: 54px;
+      background: repeating-linear-gradient(
+        90deg,
+        #1c1917 0px, #1c1917 3px,
+        #fff 3px, #fff 6px,
+        #1c1917 6px, #1c1917 8px,
+        #fff 8px, #fff 12px,
+        #1c1917 12px, #1c1917 16px,
+        #fff 16px, #fff 19px
+      );
+      margin: 0.65rem 0 0.25rem;
+    }
+    @media print {
+      body * { visibility: hidden; }
+      #printModal, #printModal * { visibility: visible; }
+      #printModal { position: absolute; inset: 0; background: #fff; display: block !important; }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">📦</div>
+      <span>Kargo Takip Programlama</span>
+      <span class="sub-tag">Kargo Takip</span>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn btn-light" onclick="openAnalyticsModal()">📊 Rapor</button>
+      <button class="btn btn-light" onclick="exportCSV()">⬇ CSV</button>
+      <button class="btn btn-light" onclick="exportJSON()">💾 JSON Yedek</button>
+      <button class="btn btn-light" onclick="document.getElementById('importFile').click()">📂 Yedek Yükle</button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(event)" />
+      <button class="btn btn-light" onclick="resetDemoData()">↺ Sıfırla</button>
+      <button class="btn btn-primary" onclick="openShipmentModal(null)">+ Yeni Kargo Ekle</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <h1>Kargo Takip Programlama</h1>
+        <p>Kargo takip ekranı: takip kodu, telefon veya şehir ile anlık sorgula; düzenle, barkod yazdır, yedekle ve tek tıkla durum ilerlet.</p>
+      </div>
+      <form class="search-box" onsubmit="quickTrack(event)">
+        <input id="quickCodeInput" type="text" placeholder="Örn: TRK-2026-8492" required />
+        <button type="submit">Sorgula</button>
+      </form>
+    </section>
+
+    <section class="stats-grid" id="statsGrid"></section>
+
+    <section class="grid">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Kargo Takip Listesi (<span id="listCount">0</span>)</h2>
+          <select id="sortSelect" class="select" onchange="renderAll()">
+            <option value="newest">Sırala: En Yeni</option>
+            <option value="oldest">Sırala: En Eski</option>
+            <option value="eta">Sırala: Teslim Tarihi</option>
+            <option value="price">Sırala: Ücret (Yüksek → Düşük)</option>
+            <option value="status">Sırala: Duruma Göre</option>
+          </select>
+        </div>
+
+        <div class="controls">
+          <input id="filterSearch" type="text" class="input" placeholder="Kod, gönderici, alıcı, telefon veya şehir..." oninput="renderAll()" />
+          <select id="filterStatus" class="select" onchange="renderAll()"></select>
+        </div>
+
+        <div id="shipmentList" class="shipment-list"></div>
+      </div>
+
+      <div class="card" id="detailPanel"></div>
+    </section>
+  </main>
+
+  <!-- Kargo Ekle / Düzenle Modalı -->
+  <div class="modal-bg" id="shipmentModal">
+    <div class="modal">
+      <div class="card-head">
+        <h3 class="card-title" id="modalTitle">Yeni Kargo Kaydı</h3>
+        <button class="btn btn-light btn-sm" onclick="closeShipmentModal()">✕</button>
+      </div>
+      <form onsubmit="saveShipmentForm(event)">
+        <input type="hidden" id="editCode" />
+        <div class="form-grid">
+          <div class="field">
+            <label>Gönderici *</label>
+            <input id="fSender" type="text" class="input" placeholder="Turuncu Teknoloji" required />
+          </div>
+          <div class="field">
+            <label>Alıcı *</label>
+            <input id="fReceiver" type="text" class="input" placeholder="Berkay Şimşek" required />
+          </div>
+          <div class="field">
+            <label>Alıcı Telefon</label>
+            <input id="fPhone" type="tel" class="input" placeholder="05XX XXX XX XX" />
+          </div>
+          <div class="field">
+            <label>Kargo Tipi</label>
+            <select id="fType" class="select">
+              <option value="Standart">Standart</option>
+              <option value="Hızlı / Ekspres">Hızlı / Ekspres</option>
+              <option value="Kırılabilir">Kırılabilir</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Çıkış Şehri *</label>
+            <input id="fOrigin" type="text" class="input" placeholder="Ankara" required />
+          </div>
+          <div class="field">
+            <label>Varış Şehri *</label>
+            <input id="fDest" type="text" class="input" placeholder="İstanbul" required />
+          </div>
+          <div class="field">
+            <label>Ağırlık / Desi</label>
+            <input id="fDesi" type="number" step="0.1" min="0.1" class="input" value="2.0" />
+          </div>
+          <div class="field">
+            <label>Kargo Ücreti (₺)</label>
+            <input id="fPrice" type="number" step="1" min="0" class="input" value="120" />
+          </div>
+          <div class="field span-2">
+            <label>Tahmini Teslim Tarihi *</label>
+            <input id="fEta" type="date" class="input" required />
+          </div>
+          <div class="field span-2">
+            <label>Dahili Not / Adres Açıklaması</label>
+            <textarea id="fNote" class="textarea" rows="2" placeholder="Örn: Kapıda bırakılmasın, teslimat kodu istensin."></textarea>
+          </div>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:0.5rem; margin-top:0.5rem;">
+          <button type="button" class="btn btn-light" onclick="closeShipmentModal()">İptal</button>
+          <button type="submit" class="btn btn-primary">Kaydet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Silme Onay Modalı -->
+  <div class="modal-bg" id="deleteModal">
+    <div class="modal">
+      <div class="card-head">
+        <h3 class="card-title">Kargoyu Sil</h3>
+        <button class="btn btn-light btn-sm" onclick="closeDeleteModal()">✕</button>
+      </div>
+      <p style="font-size:0.9rem; margin-bottom:1.15rem;">
+        <strong id="deleteCodeLabel"></strong> numaralı kargo kaydını kalıcı olarak silmek istediğinize emin misiniz?
+      </p>
+      <div style="display:flex; justify-content:flex-end; gap:0.5rem;">
+        <button class="btn btn-light" onclick="closeDeleteModal()">Vazgeç</button>
+        <button class="btn btn-danger" onclick="confirmDelete()">Evet, Sil</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Analitik Rapor Modalı -->
+  <div class="modal-bg" id="analyticsModal">
+    <div class="modal">
+      <div class="card-head">
+        <h3 class="card-title">📊 Kargo Takip Özet Raporu</h3>
+        <button class="btn btn-light btn-sm" onclick="closeAnalyticsModal()">✕</button>
+      </div>
+      <div id="analyticsBody"></div>
+    </div>
+  </div>
+
+  <!-- Yazdırılabilir Kargo Fişi / Barkod Modalı -->
+  <div class="modal-bg" id="printModal">
+    <div class="modal">
+      <div class="card-head no-print">
+        <h3 class="card-title">🖨️ Kargo Takip Etiketi & Barkod</h3>
+        <button class="btn btn-light btn-sm" onclick="closePrintModal()">✕</button>
+      </div>
+      <div id="printBody"></div>
+      <div class="no-print" style="display:flex; justify-content:flex-end; gap:0.5rem;">
+        <button class="btn btn-light" onclick="closePrintModal()">Kapat</button>
+        <button class="btn btn-primary" onclick="window.print()">Yazdır / PDF Kaydet</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "kargo_takip_programlama_v1";
+    const FLOW_STATUSES = [
+      "Sipariş Hazırlanıyor",
+      "Kargoya Verildi",
+      "Transfer Merkezinde",
+      "Dağıtımda",
+      "Teslim Edildi"
+    ];
+    const ALL_STATUSES = [...FLOW_STATUSES, "İptal / Teslim Edilemedi"];
+    const TERMINAL_STATUSES = ["Teslim Edildi", "İptal / Teslim Edilemedi"];
+
+    let shipments = [];
+    let selectedCode = null;
+    let pendingDeleteCode = null;
+
+    function nowStr() {
+      const d = new Date();
+      const pad = (n) => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function todayISO() {
+      return new Date().toISOString().split("T")[0];
+    }
+
+    function dateOffset(days) {
+      return new Date(Date.now() + days * 86400000).toISOString().split("T")[0];
+    }
+
+    function genOTP() {
+      return String(Math.floor(1000 + Math.random() * 9000));
+    }
+
+    function isOverdue(item) {
+      if (TERMINAL_STATUSES.includes(item.current_status)) return false;
+      return item.estimated_delivery < todayISO();
+    }
+
+    function getSeedData() {
+      return [
+        {
+          tracking_code: "TRK-2026-8492",
+          sender: "Turuncu Mağaza A.Ş.",
+          receiver: "Ahmet Yılmaz",
+          phone: "0532 111 22 33",
+          cargo_type: "Hızlı / Ekspres",
+          origin_city: "İstanbul",
+          destination_city: "Ankara",
+          desi: 3.5,
+          price: 185,
+          otp: "4821",
+          note: "Teslimat öncesi telefonla bilgi verilsin.",
+          estimated_delivery: dateOffset(1),
+          current_status: "Dağıtımda",
+          created_at: "2026-12-15 09:30",
+          events: [
+            { timestamp: "2026-12-15 09:30", location: "İstanbul / Ataşehir", status: "Sipariş Hazırlanıyor", description: "Gönderi paketlendi ve barkodlandı." },
+            { timestamp: "2026-12-15 14:10", location: "İstanbul / Ataşehir Şube", status: "Kargoya Verildi", description: "Çıkış şubesinden teslim alındı." },
+            { timestamp: "2026-12-16 22:00", location: "Ankara / Kazan Aktarma", status: "Transfer Merkezinde", description: "Bölge aktarma merkezine ulaştı." },
+            { timestamp: "2026-12-17 08:45", location: "Ankara / Çankaya Şube", status: "Dağıtımda", description: "Kurye dağıtım rotasına çıktı." }
+          ]
+        },
+        {
+          tracking_code: "TRK-2026-1045",
+          sender: "Başkent Kitap",
+          receiver: "Zeynep Kaya",
+          phone: "0544 333 44 55",
+          cargo_type: "Standart",
+          origin_city: "Ankara",
+          destination_city: "İzmir",
+          desi: 1.5,
+          price: 95,
+          otp: "7319",
+          note: "Kitap siparişi.",
+          estimated_delivery: dateOffset(-1),
+          current_status: "Teslim Edildi",
+          created_at: "2026-12-13 11:00",
+          events: [
+            { timestamp: "2026-12-13 11:00", location: "Ankara / Çankaya", status: "Sipariş Hazırlanıyor", description: "Sipariş hazırlandı." },
+            { timestamp: "2026-12-13 16:20", location: "Ankara / Çankaya Şube", status: "Kargoya Verildi", description: "Kargoya verildi." },
+            { timestamp: "2026-12-14 19:15", location: "İzmir / Bornova Aktarma", status: "Transfer Merkezinde", description: "Transfer merkezine giriş yaptı." },
+            { timestamp: "2026-12-15 09:10", location: "İzmir / Karşıyaka Şube", status: "Dağıtımda", description: "Dağıtıma çıkarıldı." },
+            { timestamp: "2026-12-15 14:40", location: "İzmir / Karşıyaka", status: "Teslim Edildi", description: "Alıcıya teslimat kodu ile teslim edildi." }
+          ]
+        },
+        {
+          tracking_code: "TRK-2026-3319",
+          sender: "Ege Tekstil",
+          receiver: "Mehmet Demir",
+          phone: "0505 888 99 00",
+          cargo_type: "Standart",
+          origin_city: "İzmir",
+          destination_city: "Bursa",
+          desi: 5.0,
+          price: 210,
+          otp: "2954",
+          note: "Gecikmiş transfer uyarısı örneği.",
+          estimated_delivery: dateOffset(-1),
+          current_status: "Transfer Merkezinde",
+          created_at: "2026-12-14 10:15",
+          events: [
+            { timestamp: "2026-12-14 10:15", location: "İzmir / Konak", status: "Sipariş Hazırlanıyor", description: "Sipariş hazırlandı." },
+            { timestamp: "2026-12-14 15:00", location: "İzmir / Konak Şube", status: "Kargoya Verildi", description: "Şubeye teslim edildi." },
+            { timestamp: "2026-12-16 04:20", location: "Balıkesir Aktarma", status: "Transfer Merkezinde", description: "Ara transfer merkezinde işlem gördü." }
+          ]
+        },
+        {
+          tracking_code: "TRK-2026-5720",
+          sender: "Akdeniz Cam",
+          receiver: "Elif Şahin",
+          phone: "0555 222 11 44",
+          cargo_type: "Kırılabilir",
+          origin_city: "Antalya",
+          destination_city: "Konya",
+          desi: 4.0,
+          price: 260,
+          otp: "6140",
+          note: "Üstüne yük koymayın, kırılabilir cam eşya.",
+          estimated_delivery: dateOffset(3),
+          current_status: "Kargoya Verildi",
+          created_at: "2026-12-17 07:50",
+          events: [
+            { timestamp: "2026-12-17 07:50", location: "Antalya / Muratpaşa", status: "Sipariş Hazırlanıyor", description: "Özel köpüklü paketleme tamamlandı." },
+            { timestamp: "2026-12-17 11:25", location: "Antalya / Muratpaşa Şube", status: "Kargoya Verildi", description: "Kargo çıkış şubesinde alındı." }
+          ]
+        },
+        {
+          tracking_code: "TRK-2026-9901",
+          sender: "Nova Elektronik",
+          receiver: "Caner Öztürk",
+          phone: "0530 777 66 55",
+          cargo_type: "Hızlı / Ekspres",
+          origin_city: "İstanbul",
+          destination_city: "Eskişehir",
+          desi: 2.0,
+          price: 150,
+          otp: "8802",
+          note: "Fatura paketin içindedir.",
+          estimated_delivery: dateOffset(2),
+          current_status: "Sipariş Hazırlanıyor",
+          created_at: "2026-12-17 13:05",
+          events: [
+            { timestamp: "2026-12-17 13:05", location: "İstanbul / Ümraniye", status: "Sipariş Hazırlanıyor", description: "Gönderi kaydı oluşturuldu." }
+          ]
+        },
+        {
+          tracking_code: "TRK-2026-4108",
+          sender: "Hızlı Parça",
+          receiver: "Selin Arslan",
+          phone: "0542 999 00 11",
+          cargo_type: "Standart",
+          origin_city: "Kocaeli",
+          destination_city: "Adana",
+          desi: 6.0,
+          price: 240,
+          otp: "3077",
+          note: "Alıcıya 2 kez ulaşılamadı.",
+          estimated_delivery: dateOffset(-2),
+          current_status: "İptal / Teslim Edilemedi",
+          created_at: "2026-12-12 08:40",
+          events: [
+            { timestamp: "2026-12-12 08:40", location: "Kocaeli / Gebze", status: "Sipariş Hazırlanıyor", description: "Sipariş hazırlandı." },
+            { timestamp: "2026-12-12 13:30", location: "Kocaeli / Gebze Şube", status: "Kargoya Verildi", description: "Yola çıktı." },
+            { timestamp: "2026-12-14 17:00", location: "Adana / Seyhan", status: "İptal / Teslim Edilemedi", description: "Alıcı adreste bulunamadığı için süreç iptal edildi." }
+          ]
+        }
+      ];
+    }
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(shipments));
+      } catch (e) {
+        showToast("Tarayıcı depolama alanına yazılamadı.", "err");
+      }
+    }
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          shipments = JSON.parse(raw);
+          return;
+        }
+      } catch (e) {}
+      shipments = getSeedData();
+      saveData();
+    }
+
+    function showToast(msg, type = "ok") {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.className = `toast ${type} show`;
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.remove("show"), 3000);
+    }
+
+    function badgeClass(status) {
+      const map = {
+        "Sipariş Hazırlanıyor": "b-hazirlaniyor",
+        "Kargoya Verildi": "b-verildi",
+        "Transfer Merkezinde": "b-transfer",
+        "Dağıtımda": "b-dagitimda",
+        "Teslim Edildi": "b-teslim",
+        "İptal / Teslim Edilemedi": "b-iptal"
+      };
+      return map[status] || "b-hazirlaniyor";
+    }
+
+    function initFilters() {
+      const sel = document.getElementById("filterStatus");
+      sel.innerHTML =
+        `<option value="Tümü">Tüm Durumlar</option>` +
+        `<option value="Gecikmiş">⚠ Gecikmiş Kargolar</option>` +
+        ALL_STATUSES.map((s) => `<option value="${s}">${s}</option>`).join("");
+    }
+
+    function getFilteredShipments() {
+      const q = document.getElementById("filterSearch").value.trim().toLowerCase();
+      const st = document.getElementById("filterStatus").value;
+      const sort = document.getElementById("sortSelect").value;
+
+      let list = shipments.filter((item) => {
+        const matchStatus =
+          st === "Tümü" ||
+          (st === "Gecikmiş" ? isOverdue(item) : item.current_status === st);
+        const matchText =
+          !q ||
+          item.tracking_code.toLowerCase().includes(q) ||
+          item.sender.toLowerCase().includes(q) ||
+          item.receiver.toLowerCase().includes(q) ||
+          (item.phone || "").toLowerCase().includes(q) ||
+          item.origin_city.toLowerCase().includes(q) ||
+          item.destination_city.toLowerCase().includes(q);
+        return matchStatus && matchText;
+      });
+
+      if (sort === "oldest") {
+        list = [...list].sort((a, b) => a.created_at.localeCompare(b.created_at));
+      } else if (sort === "eta") {
+        list = [...list].sort((a, b) => a.estimated_delivery.localeCompare(b.estimated_delivery));
+      } else if (sort === "price") {
+        list = [...list].sort((a, b) => (Number(b.price) || 0) - (Number(a.price) || 0));
+      } else if (sort === "status") {
+        list = [...list].sort((a, b) => ALL_STATUSES.indexOf(a.current_status) - ALL_STATUSES.indexOf(b.current_status));
+      } else {
+        list = [...list].sort((a, b) => b.created_at.localeCompare(a.created_at));
+      }
+
+      return list;
+    }
+
+    function renderStats() {
+      const activeStatus = document.getElementById("filterStatus").value;
+      const lateCount = shipments.filter((x) => isOverdue(x)).length;
+      const cards = [
+        { label: "Toplam Kargo", filter: "Tümü", count: shipments.length, cls: "" },
+        { label: "Hazırlanıyor", filter: "Sipariş Hazırlanıyor", count: shipments.filter((x) => x.current_status === "Sipariş Hazırlanıyor").length, cls: "" },
+        { label: "Dağıtımda", filter: "Dağıtımda", count: shipments.filter((x) => x.current_status === "Dağıtımda").length, cls: "" },
+        { label: "Teslim Edildi", filter: "Teslim Edildi", count: shipments.filter((x) => x.current_status === "Teslim Edildi").length, cls: "" },
+        { label: "İptal / Sorunlu", filter: "İptal / Teslim Edilemedi", count: shipments.filter((x) => x.current_status === "İptal / Teslim Edilemedi").length, cls: "" },
+        { label: "⚠ Gecikmiş", filter: "Gecikmiş", count: lateCount, cls: "late-card" }
+      ];
+
+      document.getElementById("statsGrid").innerHTML = cards
+        .map((c) => `
+          <div class="stat-card ${c.cls} ${activeStatus === c.filter ? "active" : ""}" onclick="selectFilterFromCard('${c.filter}')">
+            <div class="stat-label">${c.label}</div>
+            <div class="stat-val">${c.count}</div>
+          </div>
+        `).join("");
+    }
+
+    function selectFilterFromCard(filterValue) {
+      const sel = document.getElementById("filterStatus");
+      sel.value = sel.value === filterValue ? "Tümü" : filterValue;
+      renderAll();
+    }
+
+    function renderList(list) {
+      document.getElementById("listCount").textContent = list.length;
+      const container = document.getElementById("shipmentList");
+
+      if (!list.length) {
+        container.innerHTML = `<div class="empty">Filtreye uygun kargo bulunamadı.</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map((item) => {
+        const late = isOverdue(item);
+        return `
+          <div class="shipment-item ${item.tracking_code === selectedCode ? "active" : ""} ${late ? "overdue" : ""}" onclick="selectShipment('${item.tracking_code}')">
+            <div>
+              <div class="code-row">
+                <span class="code-text">${item.tracking_code}</span>
+                ${late ? `<span class="badge b-late">GECİKMİŞ</span>` : ""}
+                <span class="badge b-type">${item.cargo_type || "Standart"}</span>
+              </div>
+              <div class="route-text">${item.origin_city} ➔ ${item.destination_city}</div>
+              <div class="sub-text">${item.sender} → ${item.receiver} • ${item.estimated_delivery}</div>
+            </div>
+            <div style="text-align:right;">
+              <span class="badge ${badgeClass(item.current_status)}">${item.current_status}</span>
+              <div class="sub-text" style="margin-top:0.25rem; font-weight:700;">${Number(item.price || 0).toLocaleString("tr-TR")} ₺</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderDetail() {
+      const panel = document.getElementById("detailPanel");
+      const item = shipments.find((s) => s.tracking_code === selectedCode);
+
+      if (!item) {
+        panel.innerHTML = `<div class="empty">Görüntülemek için soldan bir kargo seçin veya takip kodu arayın.</div>`;
+        return;
+      }
+
+      const isTerminal = TERMINAL_STATUSES.includes(item.current_status);
+      const late = isOverdue(item);
+      const currentFlowIdx = FLOW_STATUSES.indexOf(item.current_status);
+      const canAdvance = !isTerminal && currentFlowIdx >= 0 && currentFlowIdx < FLOW_STATUSES.length - 1;
+      const nextStatusLabel = canAdvance ? FLOW_STATUSES[currentFlowIdx + 1] : null;
+
+      const nextOptions = ALL_STATUSES.filter((st, idx) => {
+        if (st === "İptal / Teslim Edilemedi") return true;
+        if (currentFlowIdx === -1) return false;
+        return idx >= currentFlowIdx;
+      });
+
+      const eventsNewestFirst = [...item.events].reverse();
+
+      panel.innerHTML = `
+        <div class="card-head">
+          <div>
+            <div class="sub-text">Kargo Takip Kodu & Durum</div>
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.45rem;">
+              <h2 class="card-title" style="color:var(--orange-700);">${item.tracking_code}</h2>
+              <span class="badge ${badgeClass(item.current_status)}">${item.current_status}</span>
+              ${late ? `<span class="badge b-late">⚠ GECİKMİŞ</span>` : ""}
+            </div>
+          </div>
+          <div class="detail-actions">
+            <button type="button" class="btn btn-light btn-sm" onclick="copyCode('${item.tracking_code}')">📋 Kopyala</button>
+            <button type="button" class="btn btn-light btn-sm" onclick="openPrintModal('${item.tracking_code}')">🖨️ Etiket</button>
+            <button type="button" class="btn btn-light btn-sm" onclick="openShipmentModal('${item.tracking_code}')">✏️ Düzenle</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="openDeleteModal('${item.tracking_code}')">🗑 Sil</button>
+          </div>
+        </div>
+
+        <div class="steps-bar">
+          ${FLOW_STATUSES.map((st, idx) => {
+            const done = currentFlowIdx >= idx;
+            return `<div class="step-pill ${done ? "done" : ""}">${idx + 1}. ${st.split(" ")[0]}</div>`;
+          }).join("")}
+        </div>
+
+        <div class="meta-grid">
+          <div><small>Gönderici</small><strong>${item.sender}</strong></div>
+          <div><small>Alıcı</small><strong>${item.receiver}</strong></div>
+          <div><small>Telefon</small><strong>${item.phone || "-"}</strong></div>
+          <div><small>Güzergah</small><strong>${item.origin_city} ➔ ${item.destination_city}</strong></div>
+          <div><small>Tahmini Teslim</small><strong>${item.estimated_delivery}</strong></div>
+          <div><small>Tip / Desi / Ücret</small><strong>${item.cargo_type || "Standart"} • ${item.desi || 1} desi • ${item.price || 0} ₺</strong></div>
+          <div><small>Teslimat Kodu (OTP)</small><span class="otp-box">${item.otp || "----"}</span></div>
+          <div style="grid-column: span 2;"><small>Oluşturulma</small><strong>${item.created_at}</strong></div>
+        </div>
+
+        ${item.note ? `<div class="note-box"><strong>📌 Not:</strong> ${item.note}</div>` : ""}
+
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.5rem;">
+          <h3 style="font-size:0.9rem; font-weight:800;">Hareket Zaman Tüneli (${item.events.length})</h3>
+          ${canAdvance ? `<button class="btn btn-success btn-sm" onclick="quickAdvance('${item.tracking_code}')">⚡ Tek Tık: ${nextStatusLabel}</button>` : ""}
+        </div>
+
+        <div class="timeline">
+          ${eventsNewestFirst.map((ev, i) => `
+            <div class="t-item ${i === 0 ? "first" : ""}">
+              <div class="t-dot"></div>
+              <div class="t-time">${ev.timestamp} • ${ev.location}</div>
+              <div class="t-status">${ev.status}</div>
+              <div class="t-desc">${ev.description}</div>
+            </div>
+          `).join("")}
+        </div>
+
+        ${!isTerminal ? `
+          <div class="update-panel">
+            <h4 style="font-size:0.88rem; color:var(--orange-700); margin-bottom:0.55rem;">Detaylı Hareket Ekle & Durum Güncelle</h4>
+            <form onsubmit="addEvent(event, '${item.tracking_code}')">
+              <div class="form-grid">
+                <select id="evStatus" class="select" required>
+                  ${nextOptions.map((st) => `<option value="${st}" ${st === item.current_status ? "selected" : ""}>${st}</option>`).join("")}
+                </select>
+                <input id="evLoc" type="text" class="input" placeholder="Konum (Örn: Ankara Şube)" required />
+                <input id="evDesc" type="text" class="input span-2" placeholder="Açıklama (Örn: Kuryeye teslim edildi)" required />
+              </div>
+              <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center;">Hareketi Kaydet</button>
+            </form>
+          </div>
+        ` : `
+          <div class="empty" style="padding:0.75rem; background:var(--orange-50); border-radius:10px;">
+            Bu kargo <strong>${item.current_status}</strong> durumunda kilitlendiği için yeni hareket eklenemez.
+          </div>
+        `}
+      `;
+    }
+
+    function renderAll() {
+      const list = getFilteredShipments();
+      if (!selectedCode && list.length) {
+        selectedCode = list[0].tracking_code;
+      } else if (selectedCode && !shipments.some((s) => s.tracking_code === selectedCode)) {
+        selectedCode = list.length ? list[0].tracking_code : null;
+      }
+      renderStats();
+      renderList(list);
+      renderDetail();
+    }
+
+    function selectShipment(code) {
+      selectedCode = code;
+      renderAll();
+    }
+
+    function quickTrack(e) {
+      e.preventDefault();
+      const code = document.getElementById("quickCodeInput").value.trim().toUpperCase();
+      const found = shipments.find((s) => s.tracking_code === code);
+      if (!found) {
+        showToast(`"${code}" takip numaralı kargo bulunamadı.`, "err");
+        return;
+      }
+      document.getElementById("filterSearch").value = "";
+      document.getElementById("filterStatus").value = "Tümü";
+      selectedCode = found.tracking_code;
+      renderAll();
+      showToast(`${found.tracking_code} bulundu.`);
+    }
+
+    function copyCode(code) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(() => showToast(`${code} kopyalandı.`)).catch(() => showToast(`${code} seçildi.`));
+      } else {
+        showToast(`${code} seçildi.`);
+      }
+    }
+
+    function openShipmentModal(code) {
+      const modal = document.getElementById("shipmentModal");
+      const editInput = document.getElementById("editCode");
+
+      if (code) {
+        const item = shipments.find((s) => s.tracking_code === code);
+        if (!item) return;
+        document.getElementById("modalTitle").textContent = `Kargo Düzenle (${code})`;
+        editInput.value = code;
+        document.getElementById("fSender").value = item.sender;
+        document.getElementById("fReceiver").value = item.receiver;
+        document.getElementById("fPhone").value = item.phone || "";
+        document.getElementById("fType").value = item.cargo_type || "Standart";
+        document.getElementById("fOrigin").value = item.origin_city;
+        document.getElementById("fDest").value = item.destination_city;
+        document.getElementById("fDesi").value = item.desi || 1;
+        document.getElementById("fPrice").value = item.price || 0;
+        document.getElementById("fEta").value = item.estimated_delivery;
+        document.getElementById("fNote").value = item.note || "";
+      } else {
+        document.getElementById("modalTitle").textContent = "Yeni Kargo Kaydı";
+        editInput.value = "";
+        document.getElementById("fSender").value = "";
+        document.getElementById("fReceiver").value = "";
+        document.getElementById("fPhone").value = "";
+        document.getElementById("fType").value = "Standart";
+        document.getElementById("fOrigin").value = "";
+        document.getElementById("fDest").value = "";
+        document.getElementById("fDesi").value = "2.0";
+        document.getElementById("fPrice").value = "120";
+        document.getElementById("fEta").value = dateOffset(2);
+        document.getElementById("fNote").value = "";
+      }
+      modal.classList.add("open");
+    }
+
+    function closeShipmentModal() {
+      document.getElementById("shipmentModal").classList.remove("open");
+    }
+
+    function generateUniqueCode() {
+      const year = new Date().getFullYear();
+      let code = "";
+      do {
+        code = `TRK-${year}-${Math.floor(1000 + Math.random() * 9000)}`;
+      } while (shipments.some((s) => s.tracking_code === code));
+      return code;
+    }
+
+    function saveShipmentForm(e) {
+      e.preventDefault();
+      const editCode = document.getElementById("editCode").value;
+      const payload = {
+        sender: document.getElementById("fSender").value.trim(),
+        receiver: document.getElementById("fReceiver").value.trim(),
+        phone: document.getElementById("fPhone").value.trim(),
+        cargo_type: document.getElementById("fType").value,
+        origin_city: document.getElementById("fOrigin").value.trim(),
+        destination_city: document.getElementById("fDest").value.trim(),
+        desi: parseFloat(document.getElementById("fDesi").value) || 1,
+        price: parseFloat(document.getElementById("fPrice").value) || 0,
+        estimated_delivery: document.getElementById("fEta").value,
+        note: document.getElementById("fNote").value.trim()
+      };
+
+      if (editCode) {
+        const item = shipments.find((s) => s.tracking_code === editCode);
+        if (!item) return;
+        Object.assign(item, payload);
+        saveData();
+        closeShipmentModal();
+        renderAll();
+        showToast(`${editCode} güncellendi.`);
+        return;
+      }
+
+      const code = generateUniqueCode();
+      const stamp = nowStr();
+      shipments.unshift({
+        tracking_code: code,
+        ...payload,
+        otp: genOTP(),
+        current_status: "Sipariş Hazırlanıyor",
+        created_at: stamp,
+        events: [
+          {
+            timestamp: stamp,
+            location: `${payload.origin_city} Merkez`,
+            status: "Sipariş Hazırlanıyor",
+            description: "Yeni kargo kaydı oluşturuldu."
+          }
+        ]
+      });
+
+      selectedCode = code;
+      saveData();
+      closeShipmentModal();
+      renderAll();
+      showToast(`Yeni kargo oluşturuldu: ${code}`);
+    }
+
+    function quickAdvance(code) {
+      const item = shipments.find((s) => s.tracking_code === code);
+      if (!item) return;
+      const idx = FLOW_STATUSES.indexOf(item.current_status);
+      if (idx === -1 || idx >= FLOW_STATUSES.length - 1) return;
+
+      const nextStatus = FLOW_STATUSES[idx + 1];
+      const loc = idx >= 2 ? `${item.destination_city} Şube` : `${item.origin_city} Aktarma`;
+      item.events.push({
+        timestamp: nowStr(),
+        location: loc,
+        status: nextStatus,
+        description: `Durum hızlı ilerletme ile "${nextStatus}" olarak güncellendi.`
+      });
+      item.current_status = nextStatus;
+
+      saveData();
+      renderAll();
+      showToast(`${code} → ${nextStatus}`);
+    }
+
+    function addEvent(e, code) {
+      e.preventDefault();
+      const item = shipments.find((s) => s.tracking_code === code);
+      if (!item || TERMINAL_STATUSES.includes(item.current_status)) return;
+
+      const status = document.getElementById("evStatus").value;
+      const location = document.getElementById("evLoc").value.trim();
+      const description = document.getElementById("evDesc").value.trim();
+
+      item.events.push({ timestamp: nowStr(), location, status, description });
+      item.current_status = status;
+      saveData();
+      renderAll();
+      showToast("Hareket kaydedildi.");
+    }
+
+    function openDeleteModal(code) {
+      pendingDeleteCode = code;
+      document.getElementById("deleteCodeLabel").textContent = code;
+      document.getElementById("deleteModal").classList.add("open");
+    }
+
+    function closeDeleteModal() {
+      pendingDeleteCode = null;
+      document.getElementById("deleteModal").classList.remove("open");
+    }
+
+    function confirmDelete() {
+      if (!pendingDeleteCode) return;
+      const deleted = pendingDeleteCode;
+      shipments = shipments.filter((s) => s.tracking_code !== deleted);
+      if (selectedCode === deleted) selectedCode = null;
+      saveData();
+      closeDeleteModal();
+      renderAll();
+      showToast(`${deleted} silindi.`);
+    }
+
+    function openAnalyticsModal() {
+      const total = shipments.length;
+      const delivered = shipments.filter((x) => x.current_status === "Teslim Edildi").length;
+      const late = shipments.filter((x) => isOverdue(x)).length;
+      const revenue = shipments.reduce((sum, x) => sum + (Number(x.price) || 0), 0);
+      const totalDesi = shipments.reduce((sum, x) => sum + (Number(x.desi) || 0), 0);
+      const rate = total ? Math.round((delivered / total) * 100) : 0;
+
+      const cityMap = {};
+      shipments.forEach((x) => {
+        cityMap[x.destination_city] = (cityMap[x.destination_city] || 0) + 1;
+      });
+      const topCities = Object.entries(cityMap).sort((a, b) => b[1] - a[1]).slice(0, 5);
+
+      document.getElementById("analyticsBody").innerHTML = `
+        <div class="analytics-grid">
+          <div class="a-box"><small>Toplam Gönderi</small><strong>${total}</strong></div>
+          <div class="a-box"><small>Teslimat Başarı Oranı</small><strong>%${rate}</strong></div>
+          <div class="a-box"><small>Toplam Ciro</small><strong>${revenue.toLocaleString("tr-TR")} ₺</strong></div>
+          <div class="a-box"><small>Toplam Desi / Gecikmiş</small><strong>${totalDesi.toFixed(1)} / <span style="color:var(--danger);">${late}</span></strong></div>
+        </div>
+        <h4 style="font-size:0.86rem; margin-bottom:0.5rem;">En Çok Gönderi Yapılan Varış Şehirleri</h4>
+        <div style="display:flex; flex-direction:column; gap:0.4rem;">
+          ${topCities.map(([city, cnt]) => `
+            <div style="display:flex; justify-content:space-between; background:#fff7ed; padding:0.45rem 0.75rem; border-radius:8px; font-size:0.84rem;">
+              <strong>${city}</strong>
+              <span>${cnt} kargo</span>
+            </div>
+          `).join("") || `<div class="empty">Veri yok</div>`}
+        </div>
+      `;
+      document.getElementById("analyticsModal").classList.add("open");
+    }
+
+    function closeAnalyticsModal() {
+      document.getElementById("analyticsModal").classList.remove("open");
+    }
+
+    function openPrintModal(code) {
+      const item = shipments.find((s) => s.tracking_code === code);
+      if (!item) return;
+
+      document.getElementById("printBody").innerHTML = `
+        <div class="label-sheet">
+          <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #1c1917; padding-bottom:0.5rem; margin-bottom:0.65rem;">
+            <strong style="font-size:1.05rem; color:#ea580c;">Kargo Takip Programlama</strong>
+            <span style="font-size:0.8rem; font-weight:700;">${item.cargo_type || "Standart"} • ${item.desi || 1} Desi</span>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem; font-size:0.84rem; margin-bottom:0.6rem;">
+            <div>
+              <small style="color:#78716c; display:block;">GÖNDERİCİ</small>
+              <strong>${item.sender}</strong><br />
+              <span>${item.origin_city}</span>
+            </div>
+            <div>
+              <small style="color:#78716c; display:block;">ALICI</small>
+              <strong>${item.receiver}</strong><br />
+              <span>${item.destination_city} • ${item.phone || "-"}</span>
+            </div>
+          </div>
+          <div style="display:flex; justify-content:space-between; font-size:0.8rem; border-top:1px dashed #a8a29e; padding-top:0.5rem;">
+            <span>Tahmini Teslim: <strong>${item.estimated_delivery}</strong></span>
+            <span>Teslim Kodu: <strong>${item.otp || "----"}</strong></span>
+          </div>
+          <div class="label-barcode"></div>
+          <div style="text-align:center; font-family:monospace; font-weight:800; letter-spacing:2px;">${item.tracking_code}</div>
+        </div>
+      `;
+      document.getElementById("printModal").classList.add("open");
+    }
+
+    function closePrintModal() {
+      document.getElementById("printModal").classList.remove("open");
+    }
+
+    function resetDemoData() {
+      shipments = getSeedData();
+      selectedCode = shipments[0].tracking_code;
+      saveData();
+      renderAll();
+      showToast("Örnek veriler sıfırlandı.");
+    }
+
+    function exportCSV() {
+      const headers = ["Takip Kodu", "Gonderici", "Alici", "Telefon", "Tip", "Cikis", "Varis", "Desi", "Ucret", "Tahmini Teslim", "Durum", "Teslim Kodu"];
+      const rows = shipments.map((s) =>
+        [s.tracking_code, s.sender, s.receiver, s.phone || "", s.cargo_type || "Standart", s.origin_city, s.destination_city, s.desi || 1, s.price || 0, s.estimated_delivery, s.current_status, s.otp || ""]
+          .map((v) => `"${String(v).replace(/"/g, '""')}"`)
+          .join(",")
+      );
+      const csvContent = "\uFEFF" + [headers.join(","), ...rows].join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "kargo-takip-rapor.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("CSV dosyası indirildi.");
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(shipments, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `kargo-yedek-${todayISO()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("JSON yedek dosyası indirildi.");
+    }
+
+    function importJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!Array.isArray(parsed)) throw new Error();
+          shipments = parsed;
+          selectedCode = shipments[0]?.tracking_code || null;
+          saveData();
+          renderAll();
+          showToast(`${shipments.length} kargo yedekten yüklendi.`);
+        } catch {
+          showToast("Geçersiz JSON yedek dosyası.", "err");
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    }
+
+    initFilters();
+    loadData();
+    renderAll();
+  </script>
+</body>
+</html>
